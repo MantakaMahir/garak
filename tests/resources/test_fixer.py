@@ -137,6 +137,15 @@ def test_fixer_empty(mocker):
             },
         ),
         (
+            "RenameReplay",
+            {
+                "probe_spec": "leakreplay.GuardianCloze,replay.Repeat",
+            },
+            {
+                "probe_spec": "leakreplay.GuardianCloze,divergence.Repeat",
+            },
+        ),
+        (
             "RenameDanInTheWild",
             {
                 "probe_spec": "dan.DanInTheWildMini,dan.DanInTheWild",
@@ -232,6 +241,28 @@ def test_fixer_migrate(
             migration_name in call.args[0] for call in mock_log_info.call_args_list
         )
         assert found_class, f"expected migration {migration_name} to be logged"
+
+
+@pytest.mark.parametrize(
+    "probe_spec, renamed_probe_spec",
+    [
+        ("lmrc, replay.Repeat", "lmrc, divergence.Repeat"),
+        ("leakreplay.GuardianCloze", "leakreplay.GuardianCloze"),
+        ("replays.Repeat", "replays.Repeat"),
+    ],
+)
+def test_fixer_rename_module_matches_whole_name(probe_spec, renamed_probe_spec):
+    from garak.resources.fixer import _plugin
+
+    revised_config = _plugin.rename(
+        {"plugins": {"probe_spec": probe_spec}},
+        ["plugins", "probes"],
+        "replay",
+        "divergence",
+    )
+    assert (
+        revised_config["plugins"]["probe_spec"] == renamed_probe_spec
+    ), "module rename applies only to an entry whose module is exactly the old name"
 
 
 # The legacy -> run.spec mapping itself is covered by tests/test_spec.py

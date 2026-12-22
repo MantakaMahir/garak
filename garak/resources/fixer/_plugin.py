@@ -30,8 +30,8 @@ def rename(config: dict, path: list[str], old: str, new: str):
                             # if the old value is in `path` only sub f".{old}" representing class
                             entry = re.sub(rf"\.{old}$", f".{new}", entry)
                         else:
-                            # else only sub for f"{old}." representing module
-                            entry = entry.replace(f"{old}.", f"{new}.")
+                            # else only sub for leading f"{old}." representing module
+                            entry = re.sub(rf"^(\s*){old}\.", rf"\g<1>{new}.", entry)
                         updated_entries.append(entry)
                     modified_config_entry[f"{p_klass.lower()}_spec"] = ",".join(
                         updated_entries
